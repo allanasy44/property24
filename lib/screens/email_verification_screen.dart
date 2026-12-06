@@ -49,7 +49,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.bg,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -62,7 +62,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   const Center(child: InPropBrand(size: 56)),
                   const SizedBox(height: 28),
                   Icon(
-                    user.emailVerified ? Icons.mark_email_read_outlined : Icons.email_outlined,
+                    user.emailVerified
+                        ? Icons.mark_email_read_outlined
+                        : Icons.email_outlined,
                     color: AppTheme.accent,
                     size: 52,
                   ),

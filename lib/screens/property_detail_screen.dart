@@ -1051,7 +1051,7 @@ class _DetailAttribute extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: color ?? AppTheme.bgSurface,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
         label,
@@ -1083,7 +1083,7 @@ class _AvailabilityCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(

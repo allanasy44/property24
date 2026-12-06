@@ -956,7 +956,8 @@ class _PropertyEditorState extends State<PropertyEditor> {
             : widget.initialCategories.contains('venues')
             ? 'function_hall'
             : 'house');
-    _intent = property?.listingIntent == 'sale' ||
+    _intent =
+        property?.listingIntent == 'sale' ||
             (property == null && _type == 'land')
         ? 'Sale'
         : 'Rent';
@@ -1106,7 +1107,7 @@ class _PropertyEditorState extends State<PropertyEditor> {
                 gradient: LinearGradient(
                   colors: [
                     AppTheme.accent.withValues(alpha: 0.16),
-                    AppTheme.accentTeal.withValues(alpha: 0.12),
+                    AppTheme.trustHigh.withValues(alpha: 0.12),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,

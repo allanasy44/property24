@@ -40,7 +40,7 @@ class OsmMapPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(26),
       child: Container(
         height: height,
         width: double.infinity,

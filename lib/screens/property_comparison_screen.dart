@@ -96,7 +96,7 @@ class PropertyComparisonScreen extends StatelessWidget {
                         color: rows.indexOf(row).isEven
                             ? AppTheme.bgCard
                             : AppTheme.bgSurface,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       margin: const EdgeInsets.only(bottom: 5),
                       padding: const EdgeInsets.symmetric(vertical: 13),

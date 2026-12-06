@@ -57,10 +57,8 @@ class MarketNavigation extends StatelessWidget {
       selected: isSelected,
       label: label,
       child: Material(
-        color: isSelected
-            ? AppTheme.accent
-            : AppTheme.bgSurface,
-        borderRadius: BorderRadius.circular(compact ? 18 : 15),
+        color: isSelected ? const Color(0xff12285c) : AppTheme.bgCard,
+        borderRadius: BorderRadius.circular(99),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => onSelected(value),
@@ -71,11 +69,9 @@ class MarketNavigation extends StatelessWidget {
                 : const BoxConstraints(minWidth: 76),
             padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 11),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(compact ? 18 : 15),
+              borderRadius: BorderRadius.circular(99),
               border: Border.all(
-                color: isSelected
-                    ? AppTheme.accent
-                    : AppTheme.border,
+                color: isSelected ? const Color(0xff12285c) : AppTheme.border,
               ),
               boxShadow: isSelected && !compact
                   ? [

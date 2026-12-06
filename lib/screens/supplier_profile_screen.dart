@@ -178,7 +178,7 @@ class _SupplierProfileScreenState extends State<SupplierProfileScreen> {
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
-                          colors: [AppTheme.accent, AppTheme.accentTeal],
+                          colors: [AppTheme.accent, AppTheme.trustHigh],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                         ),

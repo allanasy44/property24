@@ -67,7 +67,7 @@ class _SavedHomesScreenState extends State<SavedHomesScreen> {
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       color: AppTheme.bgSurface,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(15),
                     ),
                     child: Row(
                       children: [
@@ -85,7 +85,7 @@ class _SavedHomesScreenState extends State<SavedHomesScreen> {
                                   color: _tab == tab
                                       ? AppTheme.bgCard
                                       : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(9),
+                                  borderRadius: BorderRadius.circular(12),
                                   boxShadow: _tab == tab
                                       ? [
                                           BoxShadow(
@@ -422,7 +422,7 @@ class _DetailChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
       decoration: BoxDecoration(
         color: AppTheme.bgSurface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(99),
         border: Border.all(color: AppTheme.border),
       ),
       child: Text(

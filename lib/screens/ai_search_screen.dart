@@ -69,8 +69,9 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
         statusBarColor: AppTheme.bg,
         systemNavigationBarColor: AppTheme.bg,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        systemNavigationBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness: isDark
+            ? Brightness.light
+            : Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppTheme.bg,
@@ -168,10 +169,10 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
     });
     try {
       final response = await context.read<Property24State>().searchWithAi(
-            query,
-            scope: widget.searchScope,
-            sessionId: _response?.sessionId,
-          );
+        query,
+        scope: widget.searchScope,
+        sessionId: _response?.sessionId,
+      );
       if (!mounted) return;
       setState(() => _response = response);
       if (context.read<Property24State>().signedIn) {
@@ -192,33 +193,32 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
     try {
       final requirements = response!.requirements;
       await context.read<Property24State>().saveSearch(
-            query,
-            name: _searchName(requirements, query),
-            criteria: requirements.isEmpty
-                ? null
-                : {
-                    'mode': 'structured',
-                    'locations': requirements['locations'] ?? const [],
-                    'bedrooms_min': requirements['min_bedrooms'],
-                    'bedrooms_max': requirements['max_bedrooms'],
-                    'rent_min': requirements['min_price'],
-                    'rent_max': requirements['max_price'],
-                    'property_type':
-                        requirements['property_type'] == 'unspecified'
-                            ? ''
-                            : requirements['property_type'],
-                    'intent': requirements['listing_intent'],
-                    'required_amenities':
-                        requirements['required_amenities'] ?? const [],
-                    'preferred_amenities':
-                        requirements['preferred_amenities'] ?? const [],
-                    'required_keywords':
-                        requirements['required_keywords'] ?? const [],
-                    'keywords': requirements['keywords'] ?? const [],
-                    'flexibility': requirements['flexibility'] ?? const {},
-                    'move_in_date': requirements['move_in_date'] ?? '',
-                  },
-          );
+        query,
+        name: _searchName(requirements, query),
+        criteria: requirements.isEmpty
+            ? null
+            : {
+                'mode': 'structured',
+                'locations': requirements['locations'] ?? const [],
+                'bedrooms_min': requirements['min_bedrooms'],
+                'bedrooms_max': requirements['max_bedrooms'],
+                'rent_min': requirements['min_price'],
+                'rent_max': requirements['max_price'],
+                'property_type': requirements['property_type'] == 'unspecified'
+                    ? ''
+                    : requirements['property_type'],
+                'intent': requirements['listing_intent'],
+                'required_amenities':
+                    requirements['required_amenities'] ?? const [],
+                'preferred_amenities':
+                    requirements['preferred_amenities'] ?? const [],
+                'required_keywords':
+                    requirements['required_keywords'] ?? const [],
+                'keywords': requirements['keywords'] ?? const [],
+                'flexibility': requirements['flexibility'] ?? const {},
+                'move_in_date': requirements['move_in_date'] ?? '',
+              },
+      );
       if (mounted) {
         setState(() => _alertSaved = true);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -432,9 +432,7 @@ class _SearchResults extends StatelessWidget {
               item: item,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => PropertyDetailScreen(
-                    property: item.property,
-                  ),
+                  builder: (_) => PropertyDetailScreen(property: item.property),
                 ),
               ),
             ),
@@ -449,9 +447,7 @@ class _SearchResults extends StatelessWidget {
               item: item,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => PropertyDetailScreen(
-                    property: item.property,
-                  ),
+                  builder: (_) => PropertyDetailScreen(property: item.property),
                 ),
               ),
             ),
@@ -547,10 +543,7 @@ class _AiMatchResult extends StatelessWidget {
                         ),
                         const SizedBox(width: 7),
                         Expanded(
-                          child: Text(
-                            reason,
-                            style: theme.textTheme.bodySmall,
-                          ),
+                          child: Text(reason, style: theme.textTheme.bodySmall),
                         ),
                       ],
                     ),
@@ -595,8 +588,9 @@ class _IntentSummary extends StatelessWidget {
         ? (intent['locations'] as List).map((value) => '$value').join(', ')
         : '${intent['city'] ?? ''}';
     final requirements = intent.containsKey('listing_intent');
-    final bedroomsMin =
-        requirements ? intent['min_bedrooms'] : intent['bedrooms_min'];
+    final bedroomsMin = requirements
+        ? intent['min_bedrooms']
+        : intent['bedrooms_min'];
     final priceMax = requirements ? intent['max_price'] : intent['budget_max'];
     final preferredLocations = locations;
     final amenities = [
@@ -626,7 +620,7 @@ class _IntentSummary extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(99),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -656,16 +650,16 @@ class _MatchBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
         '$score% match',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-            ),
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }

@@ -41,16 +41,19 @@ class _ProfileHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasImage = profilePicture?.isNotEmpty == true;
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.border),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xff0b1b47), Color(0xff1e4fd8)],
+        ),
+        borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xff12285c).withValues(alpha: 0.05),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
+            color: const Color(0xff1e4fd8).withValues(alpha: 0.22),
+            blurRadius: 26,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -64,8 +67,8 @@ class _ProfileHero extends StatelessWidget {
                 height: 76,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppTheme.accent,
-                  border: Border.all(color: AppTheme.border, width: 2),
+                  color: Colors.white,
+                  border: Border.all(color: Colors.white, width: 2),
                   image: hasImage
                       ? DecorationImage(
                           image: NetworkImage(profilePicture!),
@@ -79,7 +82,7 @@ class _ProfileHero extends StatelessWidget {
                         child: Text(
                           initials,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: const Color(0xff1e4fd8),
                             fontSize: 25,
                             fontWeight: FontWeight.w800,
                           ),
@@ -95,7 +98,10 @@ class _ProfileHero extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppTheme.accent,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppTheme.bgCard, width: 2),
+                      border: Border.all(
+                        color: const Color(0xff0b1b47),
+                        width: 2,
+                      ),
                     ),
                     child: const Icon(
                       CupertinoIcons.checkmark,
@@ -116,7 +122,7 @@ class _ProfileHero extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppTheme.textPrimary,
+                    color: Colors.white,
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
                   ),
@@ -126,7 +132,10 @@ class _ProfileHero extends StatelessWidget {
                   email,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                  style: const TextStyle(
+                    color: Color(0xffcfdbff),
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -135,8 +144,8 @@ class _ProfileHero extends StatelessWidget {
             tooltip: 'Edit profile',
             onPressed: onEdit,
             style: IconButton.styleFrom(
-              backgroundColor: AppTheme.bgSurface,
-              foregroundColor: AppTheme.accent,
+              backgroundColor: Colors.white.withValues(alpha: 0.18),
+              foregroundColor: Colors.white,
             ),
             icon: const Icon(CupertinoIcons.pencil, size: 18),
           ),
@@ -226,12 +235,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: () => _openVerification(context, user),
               ),
             ],
-            const SizedBox(height: 26),
+            const SizedBox(height: 12),
 
-            const _ProfileSectionHeading('ACTIVITY'),
             _MenuCardTile(
               icon: CupertinoIcons.heart,
               label: 'Saved',
+              subtitle: '${state.snapshot.savedProperties.length} saved',
               onTap: () => context.push(AppRoutes.callsScreen),
             ),
             _MenuCardTile(
@@ -247,67 +256,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   '${state.snapshot.viewings.where((item) => item.isAvailableBooking).length} active',
               onTap: () => context.push(AppRoutes.activityScreen),
             ),
-            const SizedBox(height: 24),
-            const _ProfileSectionHeading('ACCOUNT'),
+            const SizedBox(height: 8),
             _MenuCardTile(
               icon: CupertinoIcons.gear,
               label: 'Settings',
+              subtitle: 'Theme, language, help',
               onTap: () => _openSettings(context),
-            ),
-            _MenuCardTile(
-              icon: CupertinoIcons.person_2,
-              label: 'Help center',
-              onTap: () => _openHelp(context),
-            ),
-
-            const SizedBox(height: 24),
-
-            // ─── Sign out ───
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.accent,
-                side: const BorderSide(color: AppTheme.accent, width: 1.2),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              onPressed: user == null ? null : () => _signOut(context),
-              icon: const Icon(CupertinoIcons.square_arrow_right, size: 18),
-              label: const Text(
-                'Sign out',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-              ),
             ),
           ],
         ),
       ),
     );
-  }
-
-  Future<void> _signOut(BuildContext context) async {
-    final shouldSignOut = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Sign out?'),
-        content: const Text(
-          'You will need to log in again to message hosts or manage listings.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Sign out'),
-          ),
-        ],
-      ),
-    );
-    if (shouldSignOut != true || !context.mounted) return;
-    await context.read<Property24State>().signOut();
-    if (context.mounted) context.go(AppRoutes.initial);
   }
 
   void _openProfileEditor(BuildContext context, AccountUser user) {
@@ -319,10 +278,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _openSettings(BuildContext context) {
     _openSidePanel<void>(context: context, child: const _SettingsSheet());
-  }
-
-  void _openHelp(BuildContext context) {
-    _openSidePanel<void>(context: context, child: const _HelpCenterSheet());
   }
 
   void _openVerification(BuildContext context, AccountUser? user) {
@@ -382,53 +337,90 @@ class _IdentityPrompt extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: AppTheme.accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: const Icon(
-                  CupertinoIcons.checkmark_shield,
-                  color: AppTheme.accent,
-                  size: 21,
-                ),
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: const Color(0xffdce6ff),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: const Icon(
+                      CupertinoIcons.checkmark_shield,
+                      color: AppTheme.accent,
+                      size: 21,
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          submitted ? 'ID submitted' : 'Verify your ID',
+                          style: TextStyle(
+                            color: AppTheme.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          submitted
+                              ? 'Under review. You can list now.'
+                              : 'Upload both sides to unlock listings.',
+                          style: TextStyle(
+                            color: AppTheme.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              if (!submitted) ...[
+                const SizedBox(height: 12),
+                Row(
                   children: [
-                    Text(
-                      'Verification',
-                      style: TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      submitted
-                          ? 'Your ID is being reviewed'
-                          : 'Upload both sides of your ID to list',
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 11,
-                      ),
-                    ),
+                    const Expanded(child: _ProfileProgressStamp()),
+                    const SizedBox(width: 6),
+                    Expanded(child: _ProfileProgressStamp(filled: false)),
                   ],
                 ),
-              ),
-              Icon(CupertinoIcons.chevron_right, color: AppTheme.textPrimary),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: onTap,
+                    child: const Text('Start verification'),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _ProfileProgressStamp extends StatelessWidget {
+  const _ProfileProgressStamp({this.filled = true});
+
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 6,
+    decoration: BoxDecoration(
+      color: filled ? AppTheme.accent : AppTheme.border,
+      borderRadius: BorderRadius.circular(99),
+    ),
+  );
 }
 
 Future<T?> _openSidePanel<T>({

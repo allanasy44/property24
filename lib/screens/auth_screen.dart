@@ -169,24 +169,27 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        _authChoice(),
-        if (widget.role != AccountRole.admin) ...[
-          const SizedBox(height: 18),
-          Center(
+        if (widget.role == AccountRole.admin)
+          _authChoice()
+        else ...[
+          _socialButtons(),
+          const SizedBox(height: 14),
+          TextButton(
+            onPressed: _submitting
+                ? null
+                : () => setState(() {
+                    _registering = !_registering;
+                    _error = null;
+                  }),
             child: Text(
-              'OR',
-              style: TextStyle(
-                color: AppTheme.textMuted,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.2,
-              ),
+              _registering
+                  ? 'Already have an account? Continue with Google'
+                  : 'New to inprop? Sign up with Google',
+              textAlign: TextAlign.center,
             ),
           ),
-          const SizedBox(height: 14),
-          _socialButtons(),
           if (_error != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 4),
             Text(
               _error!,
               textAlign: TextAlign.center,
@@ -269,58 +272,31 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Widget _socialButtons() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (kIsWeb)
-          GoogleWebSignInButton(
-            onCredential: _googleAuthWithToken,
-            isRegistration: _registering,
-          )
-        else
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: OutlinedButton.icon(
-              onPressed: _submitting ? null : _googleAuth,
-              icon: const _GoogleMark(),
-              label: const Text('Continue with Google'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.textPrimary,
-                side: BorderSide(color: AppTheme.border),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
+    if (kIsWeb) {
+      return GoogleWebSignInButton(
+        onCredential: _googleAuthWithToken,
+        isRegistration: _registering,
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: OutlinedButton.icon(
+        onPressed: _submitting ? null : _googleAuth,
+        icon: const _GoogleMark(),
+        label: Text(
+          _registering ? 'Sign up with Google' : 'Continue with Google',
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppTheme.textPrimary,
+          side: BorderSide(color: AppTheme.border),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
           ),
-        const SizedBox(height: 10),
-        _appleButton(),
-      ],
+        ),
+      ),
     );
   }
-
-  Widget _appleButton() => SizedBox(
-    height: 48,
-    child: FilledButton(
-      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Apple sign in is not available yet.')),
-      ),
-      style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xff12285c),
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text('', style: TextStyle(fontSize: 18)),
-          SizedBox(width: 9),
-          Text('Continue with Apple'),
-        ],
-      ),
-    ),
-  );
 
   Future<void> _googleAuthWithToken(String idToken) async {
     await _completeGoogleAuth(
@@ -357,8 +333,9 @@ class _AuthScreenState extends State<AuthScreen> {
         setState(() {
           if (message.toLowerCase().contains('choose an account type')) {
             _registering = true;
-            _showForm = true;
-            _error = 'Choose Sign up to create your marketplace account.';
+            _showForm = false;
+            _error =
+                'Tap Sign up with Google to create your marketplace account.';
           } else {
             _error = message;
           }
@@ -499,42 +476,6 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
           ],
           const SizedBox(height: 14),
-          if (widget.role != AccountRole.admin) ...[
-            if (kIsWeb)
-              GoogleWebSignInButton(
-                onCredential: _googleAuthWithToken,
-                isRegistration: _registering,
-              )
-            else
-              SizedBox(
-                width: double.infinity,
-                height: 44,
-                child: OutlinedButton.icon(
-                  onPressed: _submitting ? null : _googleAuth,
-                  icon: const _GoogleMark(size: 20),
-                  label: Text(
-                    _registering
-                        ? 'Create with Google'
-                        : 'Continue with Google',
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.textPrimary,
-                    side: BorderSide(color: AppTheme.border),
-                    backgroundColor: AppTheme.bgCard.withAlpha(210),
-                  ),
-                ),
-              ),
-            const SizedBox(height: 10),
-            _appleButton(),
-            const SizedBox(height: 10),
-            Center(
-              child: Text(
-                'or continue with your account details',
-                style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
-              ),
-            ),
-            const SizedBox(height: 14),
-          ],
           SizedBox(
             width: double.infinity,
             height: 44,

@@ -380,7 +380,7 @@ class _OnboardingView extends StatelessWidget {
               child: Text(
                 'Skip',
                 style: TextStyle(
-                  fontFamily: 'Arial',
+                  fontFamily: 'Inter',
                   color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
@@ -419,7 +419,7 @@ class _OnboardingView extends StatelessWidget {
                     Text(
                       slides[currentPage].subtitle,
                       style: TextStyle(
-                        fontFamily: 'Arial',
+                        fontFamily: 'Inter',
                         color: AppTheme.textSecondary,
                         fontSize: 14,
                         height: 1.6,
@@ -465,7 +465,7 @@ class _OnboardingView extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [AppTheme.accent, AppTheme.accentTeal],
+                                colors: [AppTheme.accent, AppTheme.trustHigh],
                                 begin: Alignment.centerLeft,
                                 end: Alignment.centerRight,
                               ),
@@ -484,7 +484,7 @@ class _OnboardingView extends StatelessWidget {
                                 Text(
                                   isLast ? 'Get Started' : 'Next',
                                   style: TextStyle(
-                                    fontFamily: 'Arial',
+                                    fontFamily: 'Inter',
                                     color: Colors.white,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
@@ -518,7 +518,7 @@ class _OnboardingView extends StatelessWidget {
     return RichText(
       text: TextSpan(
         style: TextStyle(
-          fontFamily: 'Arial',
+          fontFamily: 'Inter',
           fontSize: 34,
           fontWeight: FontWeight.w700,
           color: AppTheme.textPrimary,
@@ -532,7 +532,7 @@ class _OnboardingView extends StatelessWidget {
             style: TextStyle(
               foreground: Paint()
                 ..shader = const LinearGradient(
-                  colors: [AppTheme.accent, AppTheme.accentTeal],
+                  colors: [AppTheme.accent, AppTheme.trustHigh],
                 ).createShader(const Rect.fromLTWH(0, 0, 200, 50)),
             ),
           ),
@@ -610,7 +610,7 @@ class _GettingStartedViewState extends State<_GettingStartedView>
                           'What would you like to do first?',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Arial',
+                            fontFamily: 'Inter',
                             color: AppTheme.textPrimary,
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
@@ -621,7 +621,7 @@ class _GettingStartedViewState extends State<_GettingStartedView>
                           'Choose a starting point. You can still explore every marketplace after creating your account.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Arial',
+                            fontFamily: 'Inter',
                             color: AppTheme.textSecondary,
                             fontSize: 13,
                             height: 1.4,
@@ -641,7 +641,7 @@ class _GettingStartedViewState extends State<_GettingStartedView>
                           },
                           gradientColors: const [
                             AppTheme.accent,
-                            AppTheme.accentTeal,
+                            AppTheme.trustHigh,
                           ],
                         ),
 
@@ -659,8 +659,8 @@ class _GettingStartedViewState extends State<_GettingStartedView>
                             });
                           },
                           gradientColors: const [
-                            AppTheme.accentTeal,
-                            AppTheme.accentTeal,
+                            AppTheme.trustHigh,
+                            AppTheme.trustHigh,
                           ],
                         ),
 
@@ -679,7 +679,7 @@ class _GettingStartedViewState extends State<_GettingStartedView>
                           },
                           gradientColors: const [
                             AppTheme.accent,
-                            AppTheme.accentTeal,
+                            AppTheme.trustHigh,
                           ],
                         ),
 
@@ -706,7 +706,7 @@ class _GettingStartedViewState extends State<_GettingStartedView>
                               child: Text(
                                 'Continue',
                                 style: TextStyle(
-                                  fontFamily: 'Arial',
+                                  fontFamily: 'Inter',
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -787,7 +787,7 @@ class _IntentCard extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontFamily: 'Arial',
+                      fontFamily: 'Inter',
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textPrimary,
@@ -797,7 +797,7 @@ class _IntentCard extends StatelessWidget {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontFamily: 'Arial',
+                      fontFamily: 'Inter',
                       fontSize: 11,
                       color: AppTheme.textSecondary,
                       height: 1.35,

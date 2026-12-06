@@ -119,7 +119,7 @@ class PropertyCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: const Color(0xffdce6ff),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(99),
                         ),
                         child: Text(
                           '${property.trustScore}% trust',
@@ -310,7 +310,7 @@ class AvailabilityIndicator extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(99),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

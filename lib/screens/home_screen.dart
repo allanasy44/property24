@@ -19,36 +19,18 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  String _query = '';
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = context.watch<Property24State>();
     final name = state.user?.name.trim().split(RegExp(r'\s+')).first ?? '';
-    final query = _query.trim().toLowerCase();
+    final profilePicture = state.user?.profilePicture ?? '';
     final properties = state.snapshot.properties
         .where((property) {
           if (property.owner?.id == state.user?.id ||
               property.agent?.id == state.user?.id) {
             return false;
           }
-          if (query.isEmpty) return true;
-          final searchableText = [
-            property.title,
-            property.address,
-            property.city,
-            property.suburb,
-            property.propertyType,
-            property.description,
-          ].join(' ').toLowerCase();
-          return searchableText.contains(query);
+          return true;
         })
         .take(4)
         .toList();
@@ -65,6 +47,21 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Row(
                 children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: const Color(0xff12285c),
+                    foregroundColor: const Color(0xff9db8ff),
+                    backgroundImage: profilePicture.isNotEmpty
+                        ? NetworkImage(profilePicture)
+                        : null,
+                    child: profilePicture.isEmpty
+                        ? Text(
+                            name.isEmpty ? 'P' : name[0].toUpperCase(),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          )
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppTheme.textPrimary,
-                            fontSize: 28,
+                            fontSize: 18,
                             height: 1.1,
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.6,
@@ -98,13 +95,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   NotificationButton(state: state),
                 ],
               ),
-              const SizedBox(height: 18),
-              _HomeSearch(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _query = value),
-                onSubmitted: (value) => setState(() => _query = value),
-              ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 14),
+              _HomeSearch(onOpen: () => _openExplore(context, 'properties')),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   for (var index = 0; index < _homeActions.length; index++)
@@ -128,6 +121,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTap: () => context.go(AppRoutes.profileScreen),
                 ),
               ],
+              const SizedBox(height: 16),
+              const _TrustHighlights(),
               const SizedBox(height: 28),
               Row(
                 children: [
@@ -202,44 +197,73 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeSearch extends StatelessWidget {
-  const _HomeSearch({
-    required this.controller,
-    required this.onChanged,
-    required this.onSubmitted,
-  });
+  const _HomeSearch({required this.onOpen});
 
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-  final ValueChanged<String> onSubmitted;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppTheme.bgSurface,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        height: 54,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.border),
-        ),
-        child: TextField(
-          controller: controller,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            hintText: 'What are you looking for?',
-            hintStyle: TextStyle(color: AppTheme.textMuted, fontSize: 13),
-            prefixIcon: Icon(CupertinoIcons.search, color: AppTheme.textMuted),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            focusedErrorBorder: InputBorder.none,
-            filled: false,
-            contentPadding: const EdgeInsets.symmetric(vertical: 16),
+      color: AppTheme.bgCard,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        onTap: onOpen,
+        borderRadius: BorderRadius.circular(22),
+        child: Container(
+          height: 58,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppTheme.border.withValues(alpha: 0.5)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xff0b1020).withValues(alpha: 0.08),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 9),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xffdce6ff),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  CupertinoIcons.search,
+                  color: Color(0xff1e4fd8),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Search homes, stays, jobs',
+                  style: TextStyle(
+                    color: AppTheme.textMuted,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xff12285c),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  CupertinoIcons.slider_horizontal_3,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -287,70 +311,168 @@ class _VerifyIdentityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppTheme.bgCard,
-      borderRadius: BorderRadius.circular(20),
+      color: const Color(0xff12285c),
+      borderRadius: BorderRadius.circular(26),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(26),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.border),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xff0b1b47), Color(0xff1e4fd8)],
+            ),
+            borderRadius: BorderRadius.circular(26),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xff12285c).withValues(alpha: 0.05),
-                blurRadius: 18,
-                offset: const Offset(0, 7),
+                color: const Color(0xff1e4fd8).withValues(alpha: 0.24),
+                blurRadius: 28,
+                offset: const Offset(0, 12),
               ),
             ],
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 52,
-                height: 52,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: AppTheme.accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(99),
                 ),
-                child: const Icon(
-                  CupertinoIcons.shield,
-                  color: AppTheme.accent,
-                  size: 25,
-                ),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Verify your ID',
-                      style: TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      'Required before you can list',
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
+                child: const Text(
+                  'TAKES 2 MINUTES',
+                  style: TextStyle(
+                    color: Color(0xff1e4fd8),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                  ),
                 ),
               ),
-              Icon(CupertinoIcons.chevron_right, color: AppTheme.textPrimary),
+              const SizedBox(height: 10),
+              const Text(
+                'Verify your ID',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  height: 1.05,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Required before you can list homes, venues and jobs.',
+                style: TextStyle(color: Color(0xffcfdbff), fontSize: 12),
+              ),
+              const SizedBox(height: 14),
+              const Row(
+                children: [
+                  Expanded(child: _ProgressStamp(filled: true)),
+                  SizedBox(width: 6),
+                  Expanded(child: _ProgressStamp()),
+                  SizedBox(width: 6),
+                  Expanded(child: _ProgressStamp()),
+                ],
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _ProgressStamp extends StatelessWidget {
+  const _ProgressStamp({this.filled = false});
+
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 6,
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: filled ? 1 : 0.25),
+      borderRadius: BorderRadius.circular(99),
+    ),
+  );
+}
+
+class _TrustHighlights extends StatelessWidget {
+  const _TrustHighlights();
+
+  static const _items = [
+    (CupertinoIcons.checkmark_shield, 'Verified hosts', 'ID checked'),
+    (CupertinoIcons.lock, 'Private chat', 'Numbers hidden'),
+    (CupertinoIcons.star, 'Trust score', 'On every listing'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+    decoration: BoxDecoration(
+      color: AppTheme.bgCard.withValues(alpha: 0.82),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: AppTheme.border),
+    ),
+    child: Row(
+      children: [
+        for (var index = 0; index < _items.length; index++) ...[
+          if (index > 0)
+            SizedBox(
+              height: 48,
+              child: VerticalDivider(width: 1, color: AppTheme.border),
+            ),
+          Expanded(
+            child: Column(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  margin: const EdgeInsets.only(bottom: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xffdce6ff),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    _items[index].$1,
+                    size: 18,
+                    color: AppTheme.trustHigh,
+                  ),
+                ),
+                Text(
+                  _items[index].$2,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 11,
+                    height: 1.15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _items[index].$3,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 class _ActionTile extends StatelessWidget {
@@ -363,22 +485,22 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppTheme.bgCard,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         child: Container(
-          height: 88,
+          height: 68,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppTheme.border),
           ),
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(action.icon, size: 24, color: AppTheme.accent),
-              const SizedBox(height: 7),
+              Icon(action.icon, size: 22, color: AppTheme.accent),
+              const SizedBox(height: 6),
               Text(
                 action.label,
                 style: TextStyle(

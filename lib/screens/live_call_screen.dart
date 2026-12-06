@@ -313,7 +313,9 @@ class _LiveCallScreenState extends State<LiveCallScreen> {
     final type = '${event['type'] ?? ''}';
     if (type == 'call.ended') {
       final status = '${payload['status'] ?? ''}';
-      _finishFromRemote(status: status == 'missed' ? 'No answer' : 'Call ended');
+      _finishFromRemote(
+        status: status == 'missed' ? 'No answer' : 'Call ended',
+      );
       return;
     }
     if (type != 'call.signal') return;

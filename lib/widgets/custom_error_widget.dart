@@ -6,11 +6,7 @@ import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
 
 class CustomErrorWidget extends StatelessWidget {
-  const CustomErrorWidget({
-    this.errorDetails,
-    this.errorMessage,
-    super.key,
-  });
+  const CustomErrorWidget({this.errorDetails, this.errorMessage, super.key});
 
   final FlutterErrorDetails? errorDetails;
   final String? errorMessage;
@@ -31,7 +27,7 @@ class CustomErrorWidget extends StatelessWidget {
                   height: 58,
                   decoration: BoxDecoration(
                     color: AppTheme.accent.withAlpha(28),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: AppTheme.accent.withAlpha(80)),
                   ),
                   child: const Icon(
@@ -51,8 +47,8 @@ class CustomErrorWidget extends StatelessWidget {
                   errorMessage ??
                       'We encountered an unexpected error while processing your request.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppTheme.textSecondary,
-                      ),
+                    color: AppTheme.textSecondary,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),

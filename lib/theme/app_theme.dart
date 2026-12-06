@@ -30,8 +30,13 @@ class AppTheme {
   static Color get border => _darkMode ? _darkBorder : _lightBorder;
   static Color get borderMid => _darkMode ? _darkBorderMid : _lightBorderMid;
   static const Color accent = Color(0xff2f6bff);
-  static const Color accentTeal = Color(0xff1e4fd8);
+  static const Color accentTeal = Color(0xff0e8f5b);
   static const Color accentGold = Color(0xffffb13b);
+  static const LinearGradient accentGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xff4f86ff), Color(0xff2f6bff)],
+  );
   static Color get textPrimary =>
       _darkMode ? _darkTextPrimary : _lightTextPrimary;
   static Color get textSecondary =>
@@ -60,13 +65,13 @@ class AppTheme {
         primaryContainer: Color(0xff1c2b57),
         onPrimaryContainer: Color(0xffdce6ff),
         secondary: _darkSecondary,
-        onSecondary: Color(0xff071311),
+        onSecondary: Colors.white,
         tertiary: accentGold,
         surface: card,
         onSurface: darkText,
         surfaceContainerHighest: surface,
         onSurfaceVariant: mutedText,
-        outline: Color(0xff748092),
+        outline: Color(0xff3a4e7b),
         outlineVariant: darkBorder,
       ),
       scaffoldBackgroundColor: background,
@@ -196,16 +201,16 @@ class AppTheme {
           backgroundColor: accent,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xffc9c2ff),
-          side: const BorderSide(color: Color(0xff8075d8)),
+          foregroundColor: const Color(0xffdce6ff),
+          side: const BorderSide(color: Color(0xff3a4e7b)),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
           ),
         ),
       ),
@@ -271,12 +276,13 @@ class AppTheme {
         foregroundColor: _lightTextPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
       ),
       cardTheme: CardThemeData(
         color: _lightBgCard,
-        elevation: 2,
+        elevation: 1,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           side: const BorderSide(color: _lightBorder),
         ),
       ),
@@ -321,6 +327,41 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: _lightBorder,
+        thickness: 1,
+        space: 1,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: _lightBgCard,
+        modalBackgroundColor: _lightBgCard,
+        surfaceTintColor: Colors.transparent,
+        modalElevation: 12,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: _lightBgCard,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+          color: _lightTextPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+        ),
+        contentTextStyle: TextStyle(color: _lightTextSecondary),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+        ),
+      ),
+      popupMenuTheme: const PopupMenuThemeData(
+        color: _lightBgCard,
+        surfaceTintColor: Colors.transparent,
+        textStyle: TextStyle(color: _lightTextPrimary),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
         ),
       ),
     );

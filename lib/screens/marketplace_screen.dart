@@ -726,7 +726,7 @@ class _FilterButton extends StatelessWidget {
         side: BorderSide(color: active ? AppTheme.accent : AppTheme.border),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         minimumSize: const Size(0, 36),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
       ),
     );

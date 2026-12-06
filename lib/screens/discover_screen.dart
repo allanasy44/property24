@@ -452,10 +452,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
                       // ─── Property search controls ───
                       Container(
-                        height: 44,
+                        height: 58,
                         decoration: BoxDecoration(
                           color: AppTheme.bgSurface,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(22),
                           border: Border.all(color: AppTheme.border),
                         ),
                         child: TextField(
@@ -1909,17 +1909,17 @@ class _ExploreModeChip extends StatelessWidget {
       selected: selected,
       showCheckmark: false,
       onSelected: (_) => onSelected(),
-      selectedColor: AppTheme.textPrimary,
-      backgroundColor: AppTheme.bgSurface,
+      selectedColor: const Color(0xff12285c),
+      backgroundColor: AppTheme.bgCard,
       side: BorderSide(
-        color: selected ? AppTheme.textPrimary : AppTheme.border,
+        color: selected ? const Color(0xff12285c) : AppTheme.border,
       ),
       labelStyle: TextStyle(
         color: selected ? Colors.white : AppTheme.textPrimary,
         fontSize: 12,
         fontWeight: FontWeight.w600,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
     );
   }
 }

@@ -428,13 +428,7 @@ class _BottomNavItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
             color: selected ? null : Colors.transparent,
-            gradient: selected
-                ? const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xff4f86ff), Color(0xff2f6bff)],
-                  )
-                : null,
+            gradient: selected ? AppTheme.accentGradient : null,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Center(

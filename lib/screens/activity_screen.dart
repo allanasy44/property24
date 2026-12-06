@@ -789,7 +789,7 @@ class _Section extends StatelessWidget {
         border: Border.all(color: AppTheme.border),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0D6A53FE),
+            color: Color(0x122F6BFF),
             blurRadius: 18,
             offset: Offset(0, 10),
           ),

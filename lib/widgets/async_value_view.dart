@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
 import '../state/property24_state.dart';
+import '../theme/app_theme.dart';
 
 class LoadingOverlay extends StatelessWidget {
   const LoadingOverlay({required this.child, super.key});
@@ -11,8 +12,9 @@ class LoadingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final loading =
-        context.select<Property24State, bool>((state) => state.loading);
+    final loading = context.select<Property24State, bool>(
+      (state) => state.loading,
+    );
     return Stack(
       children: [
         child,
@@ -33,8 +35,9 @@ class ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final error =
-        context.select<Property24State, String?>((state) => state.error);
+    final error = context.select<Property24State, String?>(
+      (state) => state.error,
+    );
     if (error == null || error.isEmpty) return const SizedBox.shrink();
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
@@ -43,12 +46,9 @@ class ErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
-        error,
-        style: TextStyle(color: colorScheme.onErrorContainer),
-      ),
+      child: Text(error, style: TextStyle(color: colorScheme.onErrorContainer)),
     );
   }
 }
@@ -74,7 +74,21 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 38, color: Theme.of(context).colorScheme.primary),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppTheme.bgSurface,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppTheme.border),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                icon,
+                size: 30,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
             const SizedBox(height: 14),
             Text(
               title,
