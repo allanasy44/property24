@@ -344,7 +344,7 @@ class _BottomNav extends StatelessWidget {
         height: 72,
         decoration: BoxDecoration(
           color: colorScheme.surface,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(28),
           border: Border.all(color: colorScheme.outlineVariant.withAlpha(80)),
           boxShadow: [
             BoxShadow(
@@ -397,15 +397,19 @@ class _BottomNavItem extends StatelessWidget {
       return Semantics(
         button: true,
         label: item.label,
-        child: IconButton.filled(
-          tooltip: item.label,
-          onPressed: onTap,
-          style: IconButton.styleFrom(
-            backgroundColor: AppTheme.accent,
-            foregroundColor: Colors.white,
-            fixedSize: const Size(48, 48),
+        child: Transform.translate(
+          offset: const Offset(0, -11),
+          child: IconButton.filled(
+            tooltip: item.label,
+            onPressed: onTap,
+            style: IconButton.styleFrom(
+              backgroundColor: const Color(0xff12285c),
+              foregroundColor: Colors.white,
+              fixedSize: const Size(52, 52),
+              side: BorderSide(color: AppTheme.bg, width: 4),
+            ),
+            icon: const Icon(CupertinoIcons.add, size: 24),
           ),
-          icon: const Icon(CupertinoIcons.add, size: 24),
         ),
       );
     }
@@ -423,9 +427,14 @@ class _BottomNavItem extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 3),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
-            color: selected
-                ? AppTheme.accent.withAlpha(25)
-                : Colors.transparent,
+            color: selected ? null : Colors.transparent,
+            gradient: selected
+                ? const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xff4f86ff), Color(0xff2f6bff)],
+                  )
+                : null,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Center(
@@ -459,7 +468,7 @@ class _BottomNavItem extends StatelessWidget {
                       item.icon,
                       size: selected ? 22 : 21,
                       color: selected
-                          ? AppTheme.accent
+                          ? Colors.white
                           : colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -469,11 +478,11 @@ class _BottomNavItem extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'cursive',
+                      fontFamily: 'Inter',
                       fontSize: 10,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: selected
-                          ? AppTheme.accent
+                          ? Colors.white
                           : colorScheme.onSurfaceVariant,
                       height: 1.0,
                       letterSpacing: 0,

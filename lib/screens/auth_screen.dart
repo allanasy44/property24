@@ -307,7 +307,7 @@ class _AuthScreenState extends State<AuthScreen> {
         const SnackBar(content: Text('Apple sign in is not available yet.')),
       ),
       style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xff17151d),
+        backgroundColor: const Color(0xff12285c),
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),

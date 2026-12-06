@@ -299,7 +299,7 @@ class _VerifyIdentityCard extends StatelessWidget {
             border: Border.all(color: AppTheme.border),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xff201044).withValues(alpha: 0.05),
+                color: const Color(0xff12285c).withValues(alpha: 0.05),
                 blurRadius: 18,
                 offset: const Offset(0, 7),
               ),

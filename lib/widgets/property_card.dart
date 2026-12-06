@@ -118,7 +118,7 @@ class PropertyCard extends StatelessWidget {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xffeee9ff),
+                          color: const Color(0xffdce6ff),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -221,7 +221,7 @@ class _PropertyImagePlaceholder extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xfffaf8ff), Color(0xffc8b8ff)],
+              colors: [Color(0xff12285c), Color(0xff4f86ff), Color(0xffbfdbfe)],
             ),
           ),
         ),
