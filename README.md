@@ -70,6 +70,18 @@ For Android emulator builds, point Flutter at the host machine backend:
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8010/api
 ```
 
+Release builds default to the deployed API at `https://inprop.thetalisman.co.zw/api`.
+Build Android release artifacts from the project root with:
+
+```bash
+flutter build appbundle --release
+# Or build an installable APK:
+flutter build apk --release
+```
+
+To target another API for a release build, override the default with
+`--dart-define=API_BASE_URL=https://your-api-host/api`.
+
 For iOS simulator, desktop, and web builds, `http://127.0.0.1:8010/api` is usually correct when the backend runs on the same machine.
 
 ## Voice and video calls

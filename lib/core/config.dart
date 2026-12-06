@@ -6,13 +6,10 @@ class AppConfig {
   static const _configuredApiBaseUrl = String.fromEnvironment('API_BASE_URL');
   static String get apiBaseUrl {
     final configured = _configuredApiBaseUrl.trim();
-    if (configured.isEmpty && kDebugMode) {
-      return 'http://127.0.0.1:8010/api';
-    }
     if (configured.isEmpty) {
-      throw StateError(
-        'Build release apps with --dart-define=API_BASE_URL=https://your-api-host/api.',
-      );
+      return kDebugMode
+          ? 'http://127.0.0.1:8010/api'
+          : 'https://inprop.thetalisman.co.zw/api';
     }
     if (!kDebugMode && !configured.startsWith('https://')) {
       throw StateError('Release API_BASE_URL must use HTTPS.');
