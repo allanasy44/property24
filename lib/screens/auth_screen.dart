@@ -108,7 +108,10 @@ class _AuthScreenState extends State<AuthScreen> {
                                 },
                               ),
                               const SizedBox(height: 18),
-                              if (_showForm)
+                              if (_registrationChallengeId != null)
+                                _registrationCodeContent()
+                              else if (_showForm ||
+                                  widget.role != AccountRole.admin)
                                 _formContent()
                               else
                                 _landingContent(),
@@ -119,17 +122,18 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ),
                 ),
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: IconButton(
-                    tooltip: 'Back',
-                    onPressed: () => _showForm
-                        ? setState(() => _showForm = false)
-                        : context.go(AppRoutes.initial),
-                    icon: const Icon(CupertinoIcons.chevron_left),
+                if (widget.role == AccountRole.admin)
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: IconButton(
+                      tooltip: 'Back',
+                      onPressed: () => _showForm
+                          ? setState(() => _showForm = false)
+                          : context.go(AppRoutes.initial),
+                      icon: const Icon(CupertinoIcons.chevron_left),
+                    ),
                   ),
-                ),
               ],
             );
           },
@@ -148,6 +152,7 @@ class _AuthScreenState extends State<AuthScreen> {
               : 'One account.\nMany possibilities.',
           textAlign: TextAlign.center,
           style: TextStyle(
+            fontFamily: 'Bricolage Grotesque',
             color: AppTheme.textPrimary,
             fontSize: 30,
             height: 1.16,
@@ -169,27 +174,24 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        if (widget.role == AccountRole.admin)
-          _authChoice()
-        else ...[
-          _socialButtons(),
-          const SizedBox(height: 14),
-          TextButton(
-            onPressed: _submitting
-                ? null
-                : () => setState(() {
-                    _registering = !_registering;
-                    _error = null;
-                  }),
+        _authChoice(),
+        if (widget.role != AccountRole.admin) ...[
+          const SizedBox(height: 18),
+          Center(
             child: Text(
-              _registering
-                  ? 'Already have an account? Continue with Google'
-                  : 'New to inprop? Sign up with Google',
-              textAlign: TextAlign.center,
+              'OR',
+              style: TextStyle(
+                color: AppTheme.textMuted,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.2,
+              ),
             ),
           ),
+          const SizedBox(height: 14),
+          _socialButtons(),
           if (_error != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 10),
             Text(
               _error!,
               textAlign: TextAlign.center,
@@ -272,29 +274,32 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Widget _socialButtons() {
-    if (kIsWeb) {
-      return GoogleWebSignInButton(
-        onCredential: _googleAuthWithToken,
-        isRegistration: _registering,
-      );
-    }
-    return SizedBox(
-      width: double.infinity,
-      height: 48,
-      child: OutlinedButton.icon(
-        onPressed: _submitting ? null : _googleAuth,
-        icon: const _GoogleMark(),
-        label: Text(
-          _registering ? 'Sign up with Google' : 'Continue with Google',
-        ),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppTheme.textPrimary,
-          side: BorderSide(color: AppTheme.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (kIsWeb)
+          GoogleWebSignInButton(
+            onCredential: _googleAuthWithToken,
+            isRegistration: _registering,
+          )
+        else
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: _submitting ? null : _googleAuth,
+              icon: const _GoogleMark(),
+              label: const Text('Continue with Google'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppTheme.textPrimary,
+                side: BorderSide(color: AppTheme.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -333,9 +338,8 @@ class _AuthScreenState extends State<AuthScreen> {
         setState(() {
           if (message.toLowerCase().contains('choose an account type')) {
             _registering = true;
-            _showForm = false;
-            _error =
-                'Tap Sign up with Google to create your marketplace account.';
+            _showForm = true;
+            _error = 'Choose Sign up to create your marketplace account.';
           } else {
             _error = message;
           }
@@ -348,12 +352,10 @@ class _AuthScreenState extends State<AuthScreen> {
 
   void _continueAfterAuthentication() {
     final user = context.read<Property24State>().user;
-    final needsEmailVerification =
-        user != null && user.role != AccountRole.admin && !user.emailVerified;
     context.go(
-      needsEmailVerification
-          ? AppRoutes.emailVerificationScreen
-          : AppRoutes.homeScreen,
+      user?.role == AccountRole.admin
+          ? AppRoutes.homeScreen
+          : AppRoutes.gettingStartedScreen,
     );
   }
 
@@ -365,9 +367,12 @@ class _AuthScreenState extends State<AuthScreen> {
         children: [
           Center(
             child: Text(
-              _registering ? 'Create your account' : 'Welcome back',
+              widget.role == AccountRole.admin
+                  ? 'Property24\nSupport'
+                  : 'One account.\nMany possibilities.',
               textAlign: TextAlign.center,
               style: TextStyle(
+                fontFamily: 'Bricolage Grotesque',
                 color: AppTheme.textPrimary,
                 fontSize: 26,
                 height: 1.18,
@@ -379,9 +384,9 @@ class _AuthScreenState extends State<AuthScreen> {
           const SizedBox(height: 8),
           Center(
             child: Text(
-              _registering
-                  ? 'One account to explore the marketplace and get started with what you need.'
-                  : 'Sign in to continue where you left off.',
+              widget.role == AccountRole.admin
+                  ? 'Sign in to the private support workspace.'
+                  : 'Explore homes, stays, venues, services and jobs, or share what you offer.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppTheme.textSecondary,
@@ -391,6 +396,10 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
           ),
           const SizedBox(height: 22),
+          if (widget.role != AccountRole.admin) ...[
+            _authChoice(),
+            const SizedBox(height: 12),
+          ],
           if (_registering) ...[
             _field(
               _name,
@@ -446,35 +455,6 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ),
           ],
-          if (_registrationChallengeId != null) ...[
-            const SizedBox(height: 10),
-            TextFormField(
-              controller: _emailCode,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: (value) => RegExp(r'^\d{6}$').hasMatch(value ?? '')
-                  ? null
-                  : 'Enter the 6-digit email code',
-              decoration: const InputDecoration(
-                hintText: 'Email verification code',
-                prefixIcon: Icon(CupertinoIcons.mail, size: 18),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _submitting || _resendSeconds > 0
-                    ? null
-                    : _resendRegistrationEmail,
-                child: Text(
-                  _resendSeconds == 0
-                      ? 'Resend code'
-                      : 'Resend in ${_resendSeconds}s',
-                ),
-              ),
-            ),
-          ],
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
@@ -496,21 +476,36 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
             ),
           ),
-          if (widget.role != AccountRole.admin) ...[
+          if (widget.role != AccountRole.admin &&
+              _registrationChallengeId == null) ...[
             const SizedBox(height: 12),
             Center(
-              child: TextButton(
-                onPressed: () => setState(() {
-                  _registering = !_registering;
-                  _error = null;
-                }),
-                child: Text(
-                  _registering
-                      ? 'Already have an account? Login'
-                      : 'New here? Signup',
-                ),
+              child: Text(
+                'or',
+                style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
               ),
             ),
+            const SizedBox(height: 12),
+            if (kIsWeb)
+              GoogleWebSignInButton(
+                onCredential: _googleAuthWithToken,
+                isRegistration: _registering,
+              )
+            else
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton.icon(
+                  onPressed: _submitting ? null : _googleAuth,
+                  icon: const _GoogleMark(size: 20),
+                  label: const Text('Continue with Google'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.textPrimary,
+                    side: BorderSide(color: AppTheme.border),
+                    backgroundColor: AppTheme.bgCard.withAlpha(210),
+                  ),
+                ),
+              ),
           ],
         ],
       ),
@@ -539,6 +534,122 @@ class _AuthScreenState extends State<AuthScreen> {
         prefixIcon: Icon(icon, size: 18),
       ),
     );
+  }
+
+  Widget _registrationCodeContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: IconButton(
+            tooltip: 'Back to sign in',
+            onPressed: _submitting
+                ? null
+                : () => setState(() {
+                    _registrationChallengeId = null;
+                    _emailCode.clear();
+                    _error = null;
+                  }),
+            icon: const Icon(CupertinoIcons.chevron_left),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Confirm your email',
+          style: TextStyle(
+            color: AppTheme.textPrimary,
+            fontSize: 27,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Enter the 6-digit code we sent to ${_email.text.trim()}.',
+          style: TextStyle(
+            color: AppTheme.textSecondary,
+            fontSize: 14,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 22),
+        TextField(
+          controller: _emailCode,
+          keyboardType: TextInputType.number,
+          textAlign: TextAlign.center,
+          maxLength: 6,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          style: TextStyle(
+            color: AppTheme.textPrimary,
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 8,
+          ),
+          decoration: const InputDecoration(
+            hintText: '••••••',
+            counterText: '',
+          ),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
+        const SizedBox(height: 14),
+        FilledButton(
+          onPressed: _submitting ? null : _verifyRegistrationCode,
+          child: _submitting
+              ? const CupertinoActivityIndicator(color: Colors.white)
+              : const Text('Verify email'),
+        ),
+        Align(
+          alignment: Alignment.center,
+          child: TextButton(
+            onPressed: _submitting || _resendSeconds > 0
+                ? null
+                : _resendRegistrationEmail,
+            child: Text(
+              _resendSeconds == 0
+                  ? 'Resend code'
+                  : 'Resend in ${_resendSeconds}s',
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _verifyRegistrationCode() async {
+    final challengeId = _registrationChallengeId;
+    final code = _emailCode.text.trim();
+    if (challengeId == null) return;
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      setState(() => _error = 'Enter the 6-digit email code.');
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      await context.read<Property24State>().verifyRegistrationEmail(
+        challengeId,
+        code,
+      );
+      if (mounted) _continueAfterAuthentication();
+    } catch (exception) {
+      if (mounted) {
+        setState(() {
+          _error = exception is ApiException
+              ? exception.message
+              : userFacingError(exception);
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   void _startResendCooldown([int seconds = 60]) {

@@ -46,6 +46,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   String _type = 'Popular';
   late String _market;
   late String _marketView;
+  bool _showMap = false;
   late bool _createOnOpen;
   String? _createRequestId;
   String? _studentInstitution;
@@ -435,6 +436,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
+                                    fontFamily: 'Bricolage Grotesque',
                                     fontSize: 28,
                                     height: 1.2,
                                     color: _textDark,
@@ -444,6 +446,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 ),
                               ],
                             ),
+                          ),
+                          _ExploreViewToggle(
+                            mapSelected: _showMap,
+                            onChanged: (showMap) =>
+                                setState(() => _showMap = showMap),
                           ),
                         ],
                       ),
@@ -706,13 +713,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         : 'Try another suburb, city, or property type.',
                   ),
                 )
-              else if (_type == 'Nearby')
+              else if (_showMap)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   sliver: SliverToBoxAdapter(
                     child: _MapExplorer(
                       properties: properties,
-                      center: _nearbyMapCenter(properties),
+                      center: _deviceLocation ?? _nearbyMapCenter(properties),
                       distanceFor: _deviceLocation == null
                           ? null
                           : (property) => _formatDistance(
@@ -1213,6 +1220,92 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         _selectedArea = null;
       }
     });
+  }
+}
+
+class _ExploreViewToggle extends StatelessWidget {
+  const _ExploreViewToggle({
+    required this.mapSelected,
+    required this.onChanged,
+  });
+
+  final bool mapSelected;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 38,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppTheme.bgSurface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _button(
+            context,
+            icon: CupertinoIcons.list_bullet,
+            label: 'List',
+            selected: !mapSelected,
+            onTap: () => onChanged(false),
+          ),
+          _button(
+            context,
+            icon: CupertinoIcons.map,
+            label: 'Map',
+            selected: mapSelected,
+            onTap: () => onChanged(true),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _button(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$label view',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(9),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 9),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xff12285c) : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 15,
+                color: selected ? Colors.white : AppTheme.textSecondary,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  color: selected ? Colors.white : AppTheme.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

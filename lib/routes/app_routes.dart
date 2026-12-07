@@ -50,6 +50,7 @@ class AppRoutes {
   static const String authScreen = '/auth/:role';
   static const String supportLoginScreen = '/support/login';
   static const String emailVerificationScreen = '/verify-email';
+  static const String gettingStartedScreen = '/getting-started';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -57,10 +58,8 @@ final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.initial,
-      pageBuilder: (context, state) => _fadePage(
-        state,
-        const OnboardingScreen(),
-      ),
+      pageBuilder: (context, state) =>
+          _fadePage(state, const OnboardingScreen()),
     ),
     GoRoute(
       path: AppRoutes.authScreen,
@@ -71,14 +70,13 @@ final GoRouter appRouter = GoRouter(
         final role = isLegacyRole
             ? accountRoleFromJson(intent)
             : AccountRole.tenant;
-        return _fadePage(
-          state,
-          AuthScreen(
-            role: role,
-            initialIntent: intent,
-          ),
-        );
+        return _fadePage(state, AuthScreen(role: role, initialIntent: intent));
       },
+    ),
+    GoRoute(
+      path: AppRoutes.gettingStartedScreen,
+      pageBuilder: (context, state) =>
+          _fadePage(state, const GettingStartedScreen()),
     ),
     GoRoute(
       path: AppRoutes.supportLoginScreen,
@@ -91,20 +89,17 @@ final GoRouter appRouter = GoRouter(
           _fadePage(state, const EmailVerificationScreen()),
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          _EmailVerificationGate(
-            child: AppScaffold(navigationShell: navigationShell),
-          ),
+      builder: (context, state, navigationShell) => _EmailVerificationGate(
+        child: AppScaffold(navigationShell: navigationShell),
+      ),
       branches: [
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: AppRoutes.homeScreen,
               name: AppRoutes.homeName,
-              pageBuilder: (context, state) => _fadePage(
-                state,
-                const _DashboardBranchScreen(),
-              ),
+              pageBuilder: (context, state) =>
+                  _fadePage(state, const _DashboardBranchScreen()),
             ),
           ],
         ),
@@ -130,10 +125,8 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.chatScreen,
               name: AppRoutes.chatName,
-              pageBuilder: (context, state) => _fadePage(
-                state,
-                const _SupportBranchScreen(),
-              ),
+              pageBuilder: (context, state) =>
+                  _fadePage(state, const _SupportBranchScreen()),
             ),
           ],
         ),
@@ -142,10 +135,8 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.profileScreen,
               name: AppRoutes.profileName,
-              pageBuilder: (context, state) => _fadePage(
-                state,
-                const ProfileScreen(),
-              ),
+              pageBuilder: (context, state) =>
+                  _fadePage(state, const ProfileScreen()),
             ),
           ],
         ),
@@ -154,10 +145,8 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.callsScreen,
       name: AppRoutes.callsName,
-      pageBuilder: (context, state) => _fadePage(
-        state,
-        const SavedHomesScreen(),
-      ),
+      pageBuilder: (context, state) =>
+          _fadePage(state, const SavedHomesScreen()),
     ),
     GoRoute(
       path: AppRoutes.listingsScreen,
@@ -190,10 +179,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.activityScreen,
       name: AppRoutes.activityName,
-      pageBuilder: (context, state) => _fadePage(
-        state,
-        const ActivityScreen(),
-      ),
+      pageBuilder: (context, state) => _fadePage(state, const BookingsScreen()),
     ),
     GoRoute(
       path: AppRoutes.propertyDetailScreen,
@@ -210,15 +196,16 @@ final GoRouter appRouter = GoRouter(
           transitionDuration: const Duration(milliseconds: 320),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.05),
-                end: Offset.zero,
-              ).animate(
-                CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutCubic,
-                ),
-              ),
+              position:
+                  Tween<Offset>(
+                    begin: const Offset(0, 0.05),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
               child: FadeTransition(opacity: animation, child: child),
             );
           },
@@ -236,9 +223,7 @@ class _EmailVerificationGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<Property24State>().user;
-    if (user != null &&
-        user.role != AccountRole.admin &&
-        !user.emailVerified) {
+    if (user != null && user.role != AccountRole.admin && !user.emailVerified) {
       return const EmailVerificationScreen();
     }
     return child;

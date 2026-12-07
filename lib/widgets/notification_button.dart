@@ -132,6 +132,7 @@ class _NotificationPanelState extends State<_NotificationPanel> {
                   child: Text(
                     'Notifications',
                     style: TextStyle(
+                      fontFamily: 'Bricolage Grotesque',
                       fontSize: 25,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textPrimary,

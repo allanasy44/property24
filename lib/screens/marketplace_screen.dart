@@ -228,6 +228,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                               Text(
                                 'Explore',
                                 style: TextStyle(
+                                  fontFamily: 'Bricolage Grotesque',
                                   color: AppTheme.textPrimary,
                                   fontSize: 28,
                                   height: 1.2,

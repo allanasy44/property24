@@ -70,6 +70,7 @@ class _InboxScreenState extends State<InboxScreen> {
               Text(
                 'Chats',
                 style: TextStyle(
+                  fontFamily: 'Bricolage Grotesque',
                   color: AppTheme.textPrimary,
                   fontSize: 28,
                   fontWeight: FontWeight.w800,

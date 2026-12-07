@@ -98,10 +98,12 @@ class AppTheme {
       ),
       textTheme: textTheme.copyWith(
         headlineSmall: textTheme.headlineSmall?.copyWith(
+          fontFamily: 'Bricolage Grotesque',
           fontWeight: FontWeight.w800,
           letterSpacing: 0,
         ),
         titleLarge: textTheme.titleLarge?.copyWith(
+          fontFamily: 'Bricolage Grotesque',
           fontWeight: FontWeight.w800,
           letterSpacing: 0,
         ),
@@ -251,10 +253,12 @@ class AppTheme {
       ),
       textTheme: textTheme.copyWith(
         headlineSmall: textTheme.headlineSmall?.copyWith(
+          fontFamily: 'Bricolage Grotesque',
           fontWeight: FontWeight.w800,
           letterSpacing: 0,
         ),
         titleLarge: textTheme.titleLarge?.copyWith(
+          fontFamily: 'Bricolage Grotesque',
           fontWeight: FontWeight.w800,
           letterSpacing: 0,
         ),

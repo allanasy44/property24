@@ -63,8 +63,8 @@ class _ProfileHero extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Container(
-                width: 76,
-                height: 76,
+                width: 62,
+                height: 62,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.white,
@@ -82,8 +82,8 @@ class _ProfileHero extends StatelessWidget {
                         child: Text(
                           initials,
                           style: const TextStyle(
-                            color: const Color(0xff1e4fd8),
-                            fontSize: 25,
+                            color: Color(0xff1e4fd8),
+                            fontSize: 24,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -210,6 +210,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Text(
                 'You',
                 style: TextStyle(
+                  fontFamily: 'Bricolage Grotesque',
                   color: AppTheme.textPrimary,
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
@@ -277,13 +278,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _openSettings(BuildContext context) {
-    _openSidePanel<void>(context: context, child: const _SettingsSheet());
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          backgroundColor: AppTheme.bg,
+          body: const _SettingsSheet(),
+        ),
+      ),
+    );
   }
 
   void _openVerification(BuildContext context, AccountUser? user) {
-    _openSidePanel<void>(
-      context: context,
-      child: _VerificationSheet(user: user),
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          backgroundColor: AppTheme.bg,
+          body: _VerificationSheet(user: user),
+        ),
+      ),
     );
   }
 }
@@ -631,9 +643,27 @@ class _SettingsSheetState extends State<_SettingsSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _PanelHeader(
-                title: 'Settings',
-                onClose: () => Navigator.of(context).pop(),
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Back',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(CupertinoIcons.chevron_left),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        'Settings',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 48),
+                ],
               ),
               const _SectionLabel('Account'),
               const SizedBox(height: 10),
@@ -1802,6 +1832,11 @@ class _VerificationSheetState extends State<_VerificationSheet> {
                   ],
                 ),
                 const SizedBox(height: 22),
+                _VerificationProgress(
+                  submitted: user.identityDocumentsSubmitted,
+                  verified: user.verified,
+                ),
+                const SizedBox(height: 20),
                 Container(
                   width: 100,
                   height: 100,
@@ -1932,7 +1967,10 @@ class _VerificationSheetState extends State<_VerificationSheet> {
                         backgroundColor: AppTheme.accent,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      onPressed: _busy ? null : _submitIdentity,
+                      onPressed:
+                          _busy || _frontBytes == null || _backBytes == null
+                          ? null
+                          : _submitIdentity,
                       icon: const Icon(CupertinoIcons.checkmark_shield),
                       label: const Text('Submit ID images'),
                     ),
@@ -1951,8 +1989,34 @@ class _VerificationSheetState extends State<_VerificationSheet> {
   }
 
   Future<void> _pickDocument({required bool front}) async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppTheme.bgCard,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(CupertinoIcons.camera),
+                title: const Text('Take a photo'),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+              ),
+              ListTile(
+                leading: const Icon(CupertinoIcons.photo),
+                title: const Text('Choose from gallery'),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
     final image = await _picker.pickImage(
-      source: ImageSource.gallery,
+      source: source,
       maxWidth: 2600,
       maxHeight: 2600,
       imageQuality: 95,
@@ -2009,6 +2073,17 @@ class _VerificationSheetState extends State<_VerificationSheet> {
           _frontBytes = null;
           _backBytes = null;
         });
+      }
+      if (mounted && status != 'rejected') {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => _VerificationCompleteScreen(
+              verified: status == 'verified',
+              message: _submissionMessage ?? '',
+            ),
+          ),
+        );
+        if (mounted) Navigator.of(context).pop();
       }
     } catch (exception) {
       if (mounted) setState(() => _error = userFacingError(exception));
@@ -2077,6 +2152,73 @@ class _DocumentPickerTile extends StatelessWidget {
   }
 }
 
+class _VerificationProgress extends StatelessWidget {
+  const _VerificationProgress({
+    required this.submitted,
+    required this.verified,
+  });
+
+  final bool submitted;
+  final bool verified;
+
+  @override
+  Widget build(BuildContext context) {
+    final currentStep = verified
+        ? 2
+        : submitted
+        ? 1
+        : 0;
+    const labels = ['Upload', 'Review', 'Approved'];
+    return Row(
+      children: [
+        for (var index = 0; index < labels.length; index++) ...[
+          if (index > 0)
+            Expanded(
+              child: Container(
+                height: 2,
+                color: index <= currentStep ? AppTheme.accent : AppTheme.border,
+              ),
+            ),
+          Expanded(
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 14,
+                  backgroundColor: index <= currentStep
+                      ? AppTheme.accent
+                      : AppTheme.bgSurface,
+                  foregroundColor: index <= currentStep
+                      ? Colors.white
+                      : AppTheme.textMuted,
+                  child: index < currentStep
+                      ? const Icon(CupertinoIcons.checkmark, size: 14)
+                      : Text(
+                          '${index + 1}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  labels[index],
+                  style: TextStyle(
+                    color: index <= currentStep
+                        ? AppTheme.textPrimary
+                        : AppTheme.textMuted,
+                    fontSize: 11,
+                    fontWeight: index == currentStep
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _VerificationRow extends StatelessWidget {
   const _VerificationRow({
     required this.label,
@@ -2105,6 +2247,88 @@ class _VerificationRow extends StatelessWidget {
         style: TextStyle(
           color: verified ? AppTheme.accent : AppTheme.textMuted,
           fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _VerificationCompleteScreen extends StatelessWidget {
+  const _VerificationCompleteScreen({
+    required this.verified,
+    required this.message,
+  });
+
+  final bool verified;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppTheme.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 88,
+                        height: 88,
+                        decoration: BoxDecoration(
+                          color: verified
+                              ? AppTheme.accentTeal
+                              : AppTheme.accent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          verified
+                              ? CupertinoIcons.checkmark
+                              : CupertinoIcons.clock,
+                          color: Colors.white,
+                          size: 44,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        verified ? 'ID verified' : 'ID submitted',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppTheme.textPrimary,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppTheme.textSecondary,
+                          fontSize: 14,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Done'),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

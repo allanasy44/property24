@@ -11,6 +11,50 @@ import '../widgets/async_value_view.dart';
 import '../widgets/metric_tile.dart';
 import 'inbox_screen.dart';
 
+class BookingsScreen extends StatelessWidget {
+  const BookingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<Property24State>();
+    final bookings = state.snapshot.viewings
+        .where((item) => item.isAvailableBooking)
+        .toList(growable: false);
+    return Scaffold(
+      backgroundColor: AppTheme.bg,
+      appBar: AppBar(title: const Text('Bookings')),
+      body: RefreshIndicator(
+        onRefresh: state.refresh,
+        child: bookings.isEmpty
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: const [
+                  SizedBox(height: 100),
+                  EmptyState(
+                    icon: CupertinoIcons.chat_bubble,
+                    title: 'No bookings yet',
+                    body: 'Request a viewing on any listing.',
+                  ),
+                ],
+              )
+            : ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                itemCount: bookings.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) => Card(
+                  margin: EdgeInsets.zero,
+                  child: _BookingRow(
+                    booking: bookings[index],
+                    isLandlord: state.canManageListings,
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
 class ActivityScreen extends StatelessWidget {
   const ActivityScreen({super.key});
 

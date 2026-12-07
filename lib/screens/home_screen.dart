@@ -81,6 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
+                            fontFamily: 'Bricolage Grotesque',
                             color: AppTheme.textPrimary,
                             fontSize: 18,
                             height: 1.1,
@@ -115,7 +116,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                 ],
               ),
-              if (state.user != null && !state.canManageListings) ...[
+              if (state.user != null &&
+                  !state.user!.identityDocumentsSubmitted) ...[
                 const SizedBox(height: 14),
                 _VerifyIdentityCard(
                   onTap: () => context.go(AppRoutes.profileScreen),
@@ -130,6 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Text(
                       'Recommended for you',
                       style: TextStyle(
+                        fontFamily: 'Bricolage Grotesque',
                         color: AppTheme.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -359,6 +362,7 @@ class _VerifyIdentityCard extends StatelessWidget {
               const Text(
                 'Verify your ID',
                 style: TextStyle(
+                  fontFamily: 'Bricolage Grotesque',
                   color: Colors.white,
                   fontSize: 24,
                   height: 1.05,

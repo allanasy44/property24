@@ -23,33 +23,19 @@ class MarketNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxWidth < 500;
-        return SizedBox(
-          height: compact ? 38 : 46,
-          child: compact
-              ? Row(
-                  children: [
-                    for (var index = 0; index < _markets.length; index++) ...[
-                      if (index > 0) const SizedBox(width: 5),
-                      Expanded(child: _item(index, compact: true)),
-                    ],
-                  ],
-                )
-              : ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 1),
-                  itemCount: _markets.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) => _item(index),
-                ),
-        );
-      },
+    return SizedBox(
+      height: 42,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 1),
+        itemCount: _markets.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemBuilder: (context, index) => _item(index),
+      ),
     );
   }
 
-  Widget _item(int index, {bool compact = false}) {
+  Widget _item(int index) {
     final (label, value, icon) = _markets[index];
     final isSelected = selected == value;
     return Semantics(
@@ -64,59 +50,33 @@ class MarketNavigation extends StatelessWidget {
           onTap: () => onSelected(value),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            constraints: compact
-                ? const BoxConstraints(minHeight: 36)
-                : const BoxConstraints(minWidth: 76),
-            padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 11),
+            constraints: const BoxConstraints(minHeight: 38),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(99),
               border: Border.all(
                 color: isSelected ? const Color(0xff12285c) : AppTheme.border,
               ),
-              boxShadow: isSelected && !compact
-                  ? [
-                      BoxShadow(
-                        color: AppTheme.accent.withValues(alpha: 0.2),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
             ),
-            child: compact
-                ? Center(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : AppTheme.textPrimary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        icon,
-                        size: 14,
-                        color: isSelected ? Colors.white : AppTheme.textMuted,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        label,
-                        style: TextStyle(
-                          color: isSelected
-                              ? Colors.white
-                              : AppTheme.textPrimary,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 16,
+                  color: isSelected ? Colors.white : AppTheme.accent,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : AppTheme.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

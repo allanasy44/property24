@@ -2584,7 +2584,7 @@ class _PropertyEditorState extends State<PropertyEditor> {
       }
       await state.refresh();
       if (!mounted) return;
-      await _showSuccessDialog();
+      await _showSuccessScreen();
       if (mounted) Navigator.pop(context, true);
     } catch (exception) {
       if (mounted) {
@@ -2595,84 +2595,144 @@ class _PropertyEditorState extends State<PropertyEditor> {
     }
   }
 
-  Future<void> _showSuccessDialog() {
-    return showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 28, 22, 22),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  height: 72,
-                  width: 72,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppTheme.accent.withValues(alpha: 0.16),
-                  ),
-                  child: Container(
-                    margin: const EdgeInsets.all(14),
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppTheme.accent,
-                    ),
-                    child: const Icon(
-                      CupertinoIcons.check_mark,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  'Congratulations!',
-                  style: TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.property == null
-                      ? _listingCategories.contains('stays')
-                            ? 'Your accommodation listing is now live.'
-                            : _listingCategories.contains('venues')
-                            ? 'Your event venue listing is now live.'
-                            : 'Your property listing is now live.'
-                      : 'Your listing was updated successfully.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 13,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(context, false),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
+  Future<void> _showSuccessScreen() {
+    final message = widget.property != null
+        ? 'Your listing was updated successfully.'
+        : _listingCategories.contains('stays')
+        ? 'Your accommodation listing is now live. People nearby can now find and message you.'
+        : _listingCategories.contains('venues')
+        ? 'Your event venue listing is now live. People nearby can now find and message you.'
+        : 'Your listing is live. People nearby can now find and message you.';
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => _ListingSuccessScreen(
+          title: widget.property == null
+              ? 'Your listing is live'
+              : 'Listing updated',
+          message: message,
+        ),
+      ),
+    );
+  }
+}
+
+class _ListingSuccessScreen extends StatelessWidget {
+  const _ListingSuccessScreen({required this.title, required this.message});
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    const confettiColors = [
+      Color(0xff2f6bff),
+      Color(0xff12285c),
+      Color(0xff9db8ff),
+      Colors.white,
+    ];
+    return Scaffold(
+      backgroundColor: AppTheme.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        height: 190,
+                        width: 280,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            for (var index = 0; index < 22; index++)
+                              Positioned(
+                                left: 18.0 + ((index * 47) % 244),
+                                top: 12.0 + ((index * 61) % 160),
+                                child: Transform.rotate(
+                                  angle: (index % 7) * 0.52,
+                                  child: Container(
+                                    width: 6 + index % 4,
+                                    height: 10 + index % 6,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          confettiColors[index %
+                                              confettiColors.length],
+                                      border: Border.all(
+                                        color: AppTheme.accent,
+                                        width: 0.6,
+                                      ),
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Container(
+                              width: 86,
+                              height: 86,
+                              decoration: BoxDecoration(
+                                color: AppTheme.accentTeal,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppTheme.accentTeal.withValues(
+                                      alpha: 0.2,
+                                    ),
+                                    blurRadius: 24,
+                                    spreadRadius: 8,
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                CupertinoIcons.checkmark,
+                                color: Colors.white,
+                                size: 44,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    child: const Text('Continue'),
+                      const SizedBox(height: 8),
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppTheme.textPrimary,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppTheme.textSecondary,
+                          fontSize: 14,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Done'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
