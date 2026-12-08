@@ -204,9 +204,9 @@ class Property24State extends ChangeNotifier {
         }
       }
     } finally {
-      _hasMoreProperties = snapshot.properties.length >= 50;
-      _hasMoreServices = snapshot.services.length >= 50;
-      _hasMoreJobs = snapshot.jobs.length >= 50;
+      _hasMoreProperties = snapshot.hasMoreProperties;
+      _hasMoreServices = snapshot.hasMoreServices;
+      _hasMoreJobs = snapshot.hasMoreJobs;
       loading = false;
       notifyListeners();
       if (signedIn) unawaited(_connectLiveSocket());
@@ -255,9 +255,9 @@ class Property24State extends ChangeNotifier {
         }
       }
       await _refreshFollowedProperties();
-      _hasMoreProperties = snapshot.properties.length >= 50;
-      _hasMoreServices = snapshot.services.length >= 50;
-      _hasMoreJobs = snapshot.jobs.length >= 50;
+      _hasMoreProperties = snapshot.hasMoreProperties;
+      _hasMoreServices = snapshot.hasMoreServices;
+      _hasMoreJobs = snapshot.hasMoreJobs;
     } catch (exception) {
       error = userFacingError(exception);
     } finally {
@@ -286,11 +286,12 @@ class Property24State extends ChangeNotifier {
         snapshot.copyWith(
           properties: [
             ...snapshot.properties,
-            ...page.where((item) => existing.add(item.id)),
+            ...page.items.where((item) => existing.add(item.id)),
           ],
+          hasMoreProperties: page.hasMore,
         ),
       );
-      _hasMoreProperties = page.length >= 50;
+      _hasMoreProperties = page.hasMore;
       notifyListeners();
     } catch (exception) {
       error = userFacingError(exception);
@@ -316,11 +317,12 @@ class Property24State extends ChangeNotifier {
         snapshot.copyWith(
           services: [
             ...snapshot.services,
-            ...page.where((item) => existing.add(item.id)),
+            ...page.items.where((item) => existing.add(item.id)),
           ],
+          hasMoreServices: page.hasMore,
         ),
       );
-      _hasMoreServices = page.length >= 50;
+      _hasMoreServices = page.hasMore;
       notifyListeners();
     } catch (exception) {
       error = userFacingError(exception);
@@ -342,11 +344,12 @@ class Property24State extends ChangeNotifier {
         snapshot.copyWith(
           jobs: [
             ...snapshot.jobs,
-            ...page.where((item) => existing.add(item.id)),
+            ...page.items.where((item) => existing.add(item.id)),
           ],
+          hasMoreJobs: page.hasMore,
         ),
       );
-      _hasMoreJobs = page.length >= 50;
+      _hasMoreJobs = page.hasMore;
       notifyListeners();
     } catch (exception) {
       error = userFacingError(exception);
@@ -2055,10 +2058,10 @@ class Property24State extends ChangeNotifier {
 
   Future<void> _loadVerificationSnapshot() async {
     final publicSnapshot = await _api.snapshot();
-    final properties = await _api.searchProperties(token: _token);
+    final propertyPage = await _api.searchPropertiesPage(token: _token);
     _replaceSnapshot(
       PlatformSnapshot(
-        properties: properties,
+        properties: propertyPage.items,
         applications: publicSnapshot.applications,
         verifications: publicSnapshot.verifications,
         conversations: publicSnapshot.conversations,
@@ -2071,8 +2074,14 @@ class Property24State extends ChangeNotifier {
         notifications: publicSnapshot.notifications,
         services: publicSnapshot.services,
         jobs: publicSnapshot.jobs,
+        hasMoreProperties: propertyPage.hasMore,
+        hasMoreServices: publicSnapshot.hasMoreServices,
+        hasMoreJobs: publicSnapshot.hasMoreJobs,
       ),
     );
+    _hasMoreProperties = propertyPage.hasMore;
+    _hasMoreServices = publicSnapshot.hasMoreServices;
+    _hasMoreJobs = publicSnapshot.hasMoreJobs;
   }
 
   bool _isVerificationGate(Object exception) {

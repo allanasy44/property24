@@ -34,6 +34,19 @@ class _HomeScreenState extends State<HomeScreen> {
         })
         .take(4)
         .toList();
+    final services = state.snapshot.services
+        .where(
+          (service) =>
+              service.status == 'active' && service.owner.id != state.user?.id,
+        )
+        .take(2)
+        .toList(growable: false);
+    final jobs = state.snapshot.jobs
+        .where(
+          (job) => job.status == 'active' && job.owner.id != state.user?.id,
+        )
+        .take(2)
+        .toList(growable: false);
 
     return Scaffold(
       backgroundColor: AppTheme.bg,
@@ -145,14 +158,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              if (state.loading && properties.isEmpty)
+              if (state.loading &&
+                  properties.isEmpty &&
+                  services.isEmpty &&
+                  jobs.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(32),
                   child: Center(
                     child: CircularProgressIndicator(color: AppTheme.accent),
                   ),
                 )
-              else if (properties.isEmpty)
+              else if (properties.isEmpty && services.isEmpty && jobs.isEmpty)
                 _EmptyRecommendations(
                   onExplore: () => _openExplore(context, 'properties'),
                 )
@@ -179,6 +195,29 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                     },
                   ),
+              for (final service in services)
+                _MarketplaceRecommendationCard(
+                  title: service.title,
+                  category: service.category,
+                  location: service.location,
+                  price: service.price.isEmpty
+                      ? 'Contact for pricing'
+                      : service.price,
+                  icon: CupertinoIcons.wrench,
+                  onTap: () =>
+                      _openExplore(context, 'services', query: service.title),
+                ),
+              for (final job in jobs)
+                _MarketplaceRecommendationCard(
+                  title: job.title,
+                  category: job.category,
+                  location: job.location,
+                  price: job.compensation.isEmpty
+                      ? job.employmentType.replaceAll('_', ' ')
+                      : job.compensation,
+                  icon: CupertinoIcons.briefcase,
+                  onTap: () => _openExplore(context, 'jobs', query: job.title),
+                ),
             ],
           ),
         ),
@@ -268,6 +307,130 @@ class _HomeSearch extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MarketplaceRecommendationCard extends StatelessWidget {
+  const _MarketplaceRecommendationCard({
+    required this.title,
+    required this.category,
+    required this.location,
+    required this.price,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String title;
+  final String category;
+  final String location;
+  final String price;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: 14),
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 142,
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xff12285c),
+                    Color(0xff3b82f6),
+                    Color(0xffbfdbfe),
+                  ],
+                ),
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: -16,
+                    bottom: -42,
+                    child: Icon(
+                      icon,
+                      size: 150,
+                      color: Colors.white.withValues(alpha: 0.16),
+                    ),
+                  ),
+                  Center(child: Icon(icon, size: 48, color: Colors.white)),
+                  Positioned(
+                    left: 12,
+                    bottom: 12,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        child: Text(
+                          category,
+                          style: const TextStyle(
+                            color: Color(0xff1e4fd8),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    location,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppTheme.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    price,
+                    style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

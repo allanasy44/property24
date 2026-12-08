@@ -1547,6 +1547,9 @@ class PlatformSnapshot {
     this.serviceRequests = const [],
     this.jobs = const [],
     this.jobApplications = const [],
+    this.hasMoreProperties = false,
+    this.hasMoreServices = false,
+    this.hasMoreJobs = false,
   });
 
   factory PlatformSnapshot.empty() {
@@ -1566,6 +1569,9 @@ class PlatformSnapshot {
       serviceRequests: [],
       jobs: [],
       jobApplications: [],
+      hasMoreProperties: false,
+      hasMoreServices: false,
+      hasMoreJobs: false,
     );
   }
 
@@ -1584,6 +1590,9 @@ class PlatformSnapshot {
   final List<ServiceRequestItem> serviceRequests;
   final List<JobPosting> jobs;
   final List<JobApplicationItem> jobApplications;
+  final bool hasMoreProperties;
+  final bool hasMoreServices;
+  final bool hasMoreJobs;
 
   PlatformSnapshot copyWith({
     List<PropertyListing>? properties,
@@ -1601,6 +1610,9 @@ class PlatformSnapshot {
     List<ServiceRequestItem>? serviceRequests,
     List<JobPosting>? jobs,
     List<JobApplicationItem>? jobApplications,
+    bool? hasMoreProperties,
+    bool? hasMoreServices,
+    bool? hasMoreJobs,
   }) {
     return PlatformSnapshot(
       properties: properties ?? this.properties,
@@ -1619,6 +1631,9 @@ class PlatformSnapshot {
       serviceRequests: serviceRequests ?? this.serviceRequests,
       jobs: jobs ?? this.jobs,
       jobApplications: jobApplications ?? this.jobApplications,
+      hasMoreProperties: hasMoreProperties ?? this.hasMoreProperties,
+      hasMoreServices: hasMoreServices ?? this.hasMoreServices,
+      hasMoreJobs: hasMoreJobs ?? this.hasMoreJobs,
     );
   }
 }

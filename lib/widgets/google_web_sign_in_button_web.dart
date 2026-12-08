@@ -60,7 +60,7 @@ class _GoogleWebSignInButtonState extends State<GoogleWebSignInButton> {
         },
         onError: (Object exception) {
           if (mounted) {
-            setState(() => _error = userFacingError(exception));
+            setState(() => _error = googleSignInError(exception));
           }
         },
       );
@@ -71,7 +71,7 @@ class _GoogleWebSignInButtonState extends State<GoogleWebSignInButton> {
           if (exception is TimeoutException) {
             _timedOut = true;
           } else {
-            _error = userFacingError(exception);
+            _error = googleSignInError(exception);
           }
         });
       }
@@ -99,7 +99,17 @@ class _GoogleWebSignInButtonState extends State<GoogleWebSignInButton> {
       );
     }
     if (_error != null) {
-      return Text(_error!, textAlign: TextAlign.center);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_error!, textAlign: TextAlign.center),
+          TextButton.icon(
+            onPressed: _initialize,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry Google sign-in'),
+          ),
+        ],
+      );
     }
     if (!_initialized) {
       return const SizedBox(

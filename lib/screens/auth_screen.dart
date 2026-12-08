@@ -334,7 +334,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (mounted) {
         final message = exception is ApiException
             ? exception.message
-            : userFacingError(exception);
+            : googleSignInError(exception);
         setState(() {
           if (message.toLowerCase().contains('choose an account type')) {
             _registering = true;

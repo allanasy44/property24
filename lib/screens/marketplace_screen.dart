@@ -157,7 +157,10 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     final userId = state.user?.id;
     final services = state.snapshot.services
         .where((service) {
-          if (service.status != 'active') return false;
+          if (service.status != 'active' &&
+              !(_view == 'mine' && service.owner.id == userId)) {
+            return false;
+          }
           if (_view == 'mine' && service.owner.id != userId) return false;
           if (_serviceCategory.isNotEmpty &&
               service.category.toLowerCase() !=

@@ -84,7 +84,7 @@ class InPropBrand extends StatelessWidget {
               child: logoGraphic,
             ),
           ),
-          Positioned(left: svgScale * 485, top: svgScale * 315, child: tagline),
+          Positioned(left: svgScale * 445, top: svgScale * 315, child: tagline),
         ],
       ),
     );

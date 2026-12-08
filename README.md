@@ -46,8 +46,11 @@ Use Flutter stable with Dart 3.10 or newer.
 ```bash
 flutter pub get
 flutter run -d chrome --web-port 8093 \
+  --no-web-resources-cdn \
   --dart-define=API_BASE_URL=http://127.0.0.1:8010/api
 ```
+
+`--no-web-resources-cdn` serves Flutter's CanvasKit renderer from the local Flutter SDK instead of `gstatic.com`. Use this when the browser or network cannot load the renderer CDN. With the Docker Compose backend (`docker compose up backend`), use port `1010` in `API_BASE_URL` instead of `8010`.
 
 For Google sign-in on web, create a Web OAuth client in Google Cloud Console
 and add `http://localhost:8093` as an authorized JavaScript origin (also add
@@ -128,6 +131,8 @@ Configure local secrets or service addresses directly in `backend/.env`; do not 
 ## Production deployment
 
 Set `DJANGO_ENV=production` and provide unique values for `DJANGO_SECRET_KEYS` and `JWT_SECRET`. Production also requires explicit `DJANGO_ALLOWED_HOSTS`, `DJANGO_CORS_ALLOWED_ORIGINS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, PostgreSQL, Redis, SMTP, and S3-compatible object storage settings. The backend refuses to start when these realtime, security, or storage requirements are missing.
+
+For Google sign-in, the backend includes this app's public Web OAuth client ID as a fallback; `GOOGLE_SIGN_IN_ENABLED` and `GOOGLE_CLIENT_IDS` can still explicitly override it in the production environment. Add the deployed web origin to that OAuth client's authorized JavaScript origins. Android builds also need an Android OAuth client registered with the app's actual package name and signing SHA fingerprints. Verify `GET /api/auth/google/config/` returns a `client_id` after deployment; an error response means the running backend has not picked up this configuration.
 
 Run migrations and static collection as a release step, then serve `property24_backend.asgi:application` with Daphne or another ASGI server. Expose `/api/health/live/` for liveness and `/api/health/ready/` for database, object-storage, and Redis readiness. Do not commit `backend/.env`; rotate any credentials that have previously appeared in repository history.
 

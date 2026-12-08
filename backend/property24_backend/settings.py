@@ -237,8 +237,14 @@ if OBJECT_STORAGE_PROVIDER in {"minio", "s3", "r2"}:
 
 MAP_PROVIDER = env_str("MAP_PROVIDER", "openstreetmap").lower()
 GOOGLE_MAPS_API_KEY = env_str("GOOGLE_MAPS_API_KEY", "")
-GOOGLE_SIGN_IN_ENABLED = env_bool("GOOGLE_SIGN_IN_ENABLED", False)
-GOOGLE_CLIENT_IDS = env_list("GOOGLE_CLIENT_IDS", [])
+# OAuth client IDs are public identifiers, not secrets. Keep the configured
+# app's Web client as a safe default so deployments that omit optional env vars
+# do not silently ship with Google sign-in disabled. Explicit env values win.
+GOOGLE_CLIENT_IDS = env_list(
+    "GOOGLE_CLIENT_IDS",
+    ["326196318064-t11illaposfvcnpluc8iv3idgl5eoend.apps.googleusercontent.com"],
+)
+GOOGLE_SIGN_IN_ENABLED = env_bool("GOOGLE_SIGN_IN_ENABLED", bool(GOOGLE_CLIENT_IDS))
 
 AI_PROVIDER = env_str("AI_PROVIDER", "local").lower()
 AI_MODEL = env_str("AI_MODEL", "property24-rules-v1")

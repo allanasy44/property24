@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -32,6 +33,44 @@ String userFacingError(Object error) {
   return 'Something went wrong. Please try again.';
 }
 
+String googleSignInError(Object error) {
+  if (error is ApiException) return error.message;
+  if (error is GoogleSignInException) {
+    final detail = error.description?.trim();
+    if (detail != null && detail.isNotEmpty) {
+      return switch (error.code) {
+        GoogleSignInExceptionCode.canceled => 'Google sign-in was cancelled.',
+        _ => 'Google sign-in failed: $detail',
+      };
+    }
+    return switch (error.code) {
+      GoogleSignInExceptionCode.canceled => 'Google sign-in was cancelled.',
+      GoogleSignInExceptionCode.clientConfigurationError =>
+        'Google sign-in is not configured for this app. Check the OAuth client ID, Android package name, and signing fingerprint.',
+      GoogleSignInExceptionCode.providerConfigurationError =>
+        'Google sign-in could not start. Check Google Play services and the OAuth client configuration.',
+      GoogleSignInExceptionCode.uiUnavailable =>
+        'Google sign-in could not open. Close other dialogs and try again.',
+      GoogleSignInExceptionCode.interrupted =>
+        'Google sign-in was interrupted. Please try again.',
+      GoogleSignInExceptionCode.userMismatch =>
+        'The selected Google account does not match the active sign-in session.',
+      _ =>
+        'Google sign-in failed. Check the app OAuth configuration and try again.',
+    };
+  }
+  if (error is TimeoutException) {
+    return 'Google sign-in timed out while contacting the account service. Please try again.';
+  }
+  if (error is http.ClientException) {
+    return 'Could not reach the account service. Check your connection and try again.';
+  }
+  final details = error.toString().trim();
+  return details.isEmpty || details == 'Exception'
+      ? 'Google sign-in failed. Please try again.'
+      : 'Google sign-in failed: $details';
+}
+
 class AuthSession {
   const AuthSession({
     required this.token,
@@ -56,6 +95,13 @@ class ConversationMessagePage {
   final List<ChatMessageItem> messages;
   final bool hasMore;
   final String? nextBeforeId;
+}
+
+class ApiPage<T> {
+  const ApiPage({required this.items, required this.hasMore});
+
+  final List<T> items;
+  final bool hasMore;
 }
 
 class PropertyDraft {
@@ -207,8 +253,13 @@ class Property24Api {
   }
 
   Future<void> _initializeGoogleSignIn() async {
-    final clientId = kIsWeb ? await googleWebClientId() : null;
-    await GoogleSignIn.instance.initialize(clientId: clientId);
+    // The backend validates ID tokens against its Web OAuth client ID. Native
+    // clients must request their ID token for that server audience explicitly.
+    final webClientId = await googleWebClientId();
+    await GoogleSignIn.instance.initialize(
+      clientId: kIsWeb ? webClientId : null,
+      serverClientId: kIsWeb ? null : webClientId,
+    );
   }
 
   Future<String> googleSignIn() async {
@@ -542,19 +593,21 @@ class Property24Api {
       _get('services/', token: token),
       _get('jobs/', token: token),
     ]);
-    final properties = _results(
-      publicResponses[0],
-    ).map(PropertyListing.fromJson).toList();
-    final services = _results(
-      publicResponses[1],
-    ).map(ServiceListing.fromJson).toList();
-    final jobs = _results(publicResponses[2]).map(JobPosting.fromJson).toList();
+    final propertyPage = _page(publicResponses[0], PropertyListing.fromJson);
+    final servicePage = _page(publicResponses[1], ServiceListing.fromJson);
+    final jobPage = _page(publicResponses[2], JobPosting.fromJson);
+    final properties = propertyPage.items;
+    final services = servicePage.items;
+    final jobs = jobPage.items;
 
     if (token == null || token.isEmpty) {
       return PlatformSnapshot.empty().copyWith(
         properties: properties,
         services: services,
         jobs: jobs,
+        hasMoreProperties: propertyPage.hasMore,
+        hasMoreServices: servicePage.hasMore,
+        hasMoreJobs: jobPage.hasMore,
       );
     }
 
@@ -610,39 +663,47 @@ class Property24Api {
       jobApplications: _results(
         responses[10],
       ).map(JobApplicationItem.fromJson).toList(),
+      hasMoreProperties: propertyPage.hasMore,
+      hasMoreServices: servicePage.hasMore,
+      hasMoreJobs: jobPage.hasMore,
     );
   }
 
-  Future<List<PropertyListing>> nextPropertiesPage(
+  Future<ApiPage<PropertyListing>> nextPropertiesPage(
     String? token,
     String beforeId,
-  ) async => _results(
+  ) async => _page(
     await _get(
       'properties/',
       token: token,
       query: {'limit': '50', 'before_id': beforeId},
     ),
-  ).map(PropertyListing.fromJson).toList(growable: false);
+    PropertyListing.fromJson,
+  );
 
-  Future<List<ServiceListing>> nextServicesPage(
+  Future<ApiPage<ServiceListing>> nextServicesPage(
     String? token,
     String beforeId,
-  ) async => _results(
+  ) async => _page(
     await _get(
       'services/',
       token: token,
       query: {'limit': '50', 'before_id': beforeId},
     ),
-  ).map(ServiceListing.fromJson).toList(growable: false);
+    ServiceListing.fromJson,
+  );
 
-  Future<List<JobPosting>> nextJobsPage(String? token, String beforeId) async =>
-      _results(
-        await _get(
-          'jobs/',
-          token: token,
-          query: {'limit': '50', 'before_id': beforeId},
-        ),
-      ).map(JobPosting.fromJson).toList(growable: false);
+  Future<ApiPage<JobPosting>> nextJobsPage(
+    String? token,
+    String beforeId,
+  ) async => _page(
+    await _get(
+      'jobs/',
+      token: token,
+      query: {'limit': '50', 'before_id': beforeId},
+    ),
+    JobPosting.fromJson,
+  );
 
   Future<Map<String, dynamic>> adminDashboard(String token) =>
       _get('admin/dashboard/', token: token);
@@ -849,14 +910,28 @@ class Property24Api {
     String? city,
     String? suburb,
     String? type,
-  }) async {
-    final response = await _get(
+  }) async => (await searchPropertiesPage(
+    token: token,
+    query: query,
+    city: city,
+    suburb: suburb,
+    type: type,
+  )).items;
+
+  Future<ApiPage<PropertyListing>> searchPropertiesPage({
+    String? token,
+    String? query,
+    String? city,
+    String? suburb,
+    String? type,
+  }) async => _page(
+    await _get(
       'properties/',
       token: token,
       query: {'search': query, 'city': city, 'suburb': suburb, 'type': type},
-    );
-    return _results(response).map(PropertyListing.fromJson).toList();
-  }
+    ),
+    PropertyListing.fromJson,
+  );
 
   Future<List<Map<String, dynamic>>> searchLocations(String query) async {
     final response = await _get('locations/search/', query: {'q': query});
@@ -1550,4 +1625,12 @@ class Property24Api {
         .map((result) => Map<String, dynamic>.from(result))
         .toList();
   }
+
+  ApiPage<T> _page<T>(
+    Map<String, dynamic> response,
+    T Function(Map<String, dynamic>) decode,
+  ) => ApiPage<T>(
+    items: _results(response).map(decode).toList(growable: false),
+    hasMore: response['has_more'] == true,
+  );
 }

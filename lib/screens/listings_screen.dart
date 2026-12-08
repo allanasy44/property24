@@ -265,37 +265,58 @@ class _ListingsScreenState extends State<ListingsScreen> {
               ),
               const SliverToBoxAdapter(child: ErrorBanner()),
               if (!hasSubmittedId)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.badge_outlined, size: 52),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Upload your ID to create property listings',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleLarge,
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppTheme.bgCard,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppTheme.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: const Color(0xffdce6ff),
+                              borderRadius: BorderRadius.circular(13),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Submit clear images of the front and back of your ID. You can create property listings as soon as both images are submitted.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: _textMuted),
+                            child: const Icon(
+                              CupertinoIcons.checkmark_shield,
+                              color: AppTheme.accent,
                             ),
-                            const SizedBox(height: 20),
-                            FilledButton(
-                              onPressed: () =>
-                                  context.go(AppRoutes.profileScreen),
-                              child: const Text('Go to profile verification'),
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Verify your ID to list',
+                                  style: TextStyle(
+                                    color: AppTheme.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  'Your existing listings stay visible while you verify.',
+                                  style: TextStyle(
+                                    color: AppTheme.textSecondary,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                context.go(AppRoutes.profileScreen),
+                            child: const Text('Verify'),
+                          ),
+                        ],
                       ),
                     ),
                   ),
