@@ -5152,10 +5152,13 @@ def send_registration_otp(email, code):
     try:
         sent = send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
     except smtplib.SMTPAuthenticationError as exc:
+        logger.exception("Registration OTP email delivery failed with an SMTP authentication error")
         raise ValueError("Gmail SMTP authentication failed. Update EMAIL_HOST_PASSWORD with a valid Gmail app password") from exc
     except smtplib.SMTPException as exc:
+        logger.exception("Registration OTP email delivery failed with an SMTP error")
         raise ValueError("Gmail SMTP could not deliver the verification email") from exc
     except Exception as exc:
+        logger.exception("Registration OTP email delivery failed with an unexpected error")
         raise ValueError("OTP email could not be sent. Try again later") from exc
     if sent < 1:
         raise ValueError("OTP email could not be sent. Try again later")
